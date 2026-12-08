@@ -103,6 +103,7 @@ public sealed class ProjectBuilder
     /// Builds a project and, first, everything it references.
     /// </summary>
     /// <param name="projectFile">A <c>.sbproj</c> file or a directory containing exactly one.</param>
+    /// <param name="cancellationToken">Cancellation token</param>
     /// <exception cref="ManifestException">A manifest is missing, malformed, or references form a cycle.</exception>
     public BuildSummary BuildProject(string projectFile, CancellationToken cancellationToken = default)
     {
@@ -114,6 +115,7 @@ public sealed class ProjectBuilder
     /// Builds every project of a solution (references are built before the projects that use them).
     /// </summary>
     /// <param name="solutionFile">A <c>.sbslnx</c> file or a directory containing exactly one.</param>
+    /// <param name="cancellationToken">Cancellation token</param>
     /// <exception cref="ManifestException">A manifest is missing, malformed, or references form a cycle.</exception>
     public BuildSummary BuildSolution(string solutionFile, CancellationToken cancellationToken = default)
     {
@@ -138,6 +140,7 @@ public sealed class ProjectBuilder
     /// Compiles one loose <c>.cs</c> file. The output is placed next to it.
     /// </summary>
     /// <param name="sourceFile">Path to the C# file.</param>
+    /// <param name="cancellationToken">Cancellation token</param>
     /// <param name="executable">Console application when true, class library otherwise.</param>
     public BuildSummary BuildSourceFile(string sourceFile, bool executable, CancellationToken cancellationToken = default)
     {
