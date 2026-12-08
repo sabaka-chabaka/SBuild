@@ -1,44 +1,299 @@
-name: SBuild Workflow
+name: SBuild CI
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 on:
   push:
-    branches: [ master ]
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
-  
+  contents: read
+
 jobs:
-  build-and-test:
+  build-ubuntu:
+    name: Build Solution (Ubuntu)
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - name: Checkout Solution
+        uses: actions/checkout@v7
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0'
+          dotnet-version: 11.0.x
 
-      - name: Restore dependencies
+      - name: Restore Solution
         run: dotnet restore
 
-      - name: Run Tests
-        run: dotnet test --no-restore --configuration Release
-        
-  deploy-docs:
+      - name: Build
+        run: dotnet build -c Release --no-restore -p:TreatWarningsAsErrors=true
+
+  test-ubuntu:
+    name: Test Solution (Ubuntu)
     runs-on: ubuntu-latest
-    needs: build-and-test
-    if: github.ref == 'refs/heads/master'
+    needs: build-ubuntu
+
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - name: Checkout Solution
+        uses: actions/checkout@v7
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0'
+          dotnet-version: 11.0.x
+
+      - name: Restore Solution
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore
+
+      - name: Test
+        run: dotnet test -c Release --no-build --report-xunit --report-xunit-filename test-results.xml --results-directory ./TestResults
+
+      - name: Generate self-contained HTML report
+        if: always()
+        uses: sabaka-chabaka/xunit-html-report-action@v1
+        with:
+          reports-path: 'TestResults/**/*.xml'
+          output-path: 'artifacts/xunit-report.html'
+          title: 'xUnit Test Results'
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xunit-html-report-ubuntu
+          path: artifacts/xunit-report.html
+
+  publish-ubuntu:
+    name: Publish Solution (Ubuntu)
+    runs-on: ubuntu-latest
+    needs: test-ubuntu
+
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore Solution
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore
+
+      - name: Publish
+        run: dotnet publish -c Release --no-build -o ./publish
+
+      - name: Upload Published Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-ubuntu
+          path: ./publish
+
+  build-windows:
+    name: Build Solution (Windows)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore Solution
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore -p:TreatWarningsAsErrors=true
+
+  test-windows:
+    name: Test Solution (Windows)
+    runs-on: windows-latest
+    needs: build-windows
+
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore Solution
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore
+
+      - name: Test
+        run: dotnet test -c Release --no-build -- --report-xunit --report-xunit-filename test-results.xml --results-directory ./TestResults
+
+      - name: Generate self-contained HTML report
+        if: always()
+        uses: sabaka-chabaka/xunit-html-report-action@v1
+        with:
+          reports-path: 'TestResults/**/*.xml'
+          output-path: 'artifacts/xunit-report.html'
+          title: 'xUnit Test Results'
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xunit-html-report-windows
+          path: artifacts/xunit-report.html
+
+  publish-windows:
+    name: Publish Solution (Windows)
+    runs-on: windows-latest
+    needs: test-windows
+
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore Solution
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore
+
+      - name: Publish
+        run: dotnet publish -c Release --no-build -o ./publish
+
+      - name: Upload Published Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-windows
+          path: ./publish
+
+  sbom:
+    name: Generate SBOM (Ubuntu)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore Solution
+        run: dotnet restore
+
+      - name: Create artifacts directory
+        run: mkdir -p artifacts
+
+      - name: Generate SBOM (CycloneDX JSON)
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: artifacts/sbom.cdx.json
+
+      - name: Upload SBOM Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: sbom-cyclonedx
+          path: artifacts/sbom.cdx.json
+
+  nuget-audit:
+    name: Audit Vulnerable NuGet Packages (Ubuntu)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Restore Solution
+        run: dotnet restore
+
+      - name: Audit NuGet packages and write summary
+        run: |
+          OUTPUT=$(dotnet list package --vulnerable --include-transitive)
+          {
+            echo "## NuGet Vulnerability Audit"
+            echo '```text'
+            echo "$OUTPUT"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  codeql:
+    name: CodeQL Analysis (Ubuntu)
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+
+    steps:
+      - name: Checkout Solution
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: csharp
+
+      - name: Restore & Build Solution
+        run: |
+          dotnet restore
+          dotnet build -c Release --no-restore -p:TreatWarningsAsErrors=true
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:csharp"
+
+  deploy-docs:
+    name: Build & Deploy Documentation
+    runs-on: ubuntu-latest
+    needs: [test-ubuntu, test-windows]
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
 
       - name: Install DocFX tool
         run: dotnet tool install -g docfx
