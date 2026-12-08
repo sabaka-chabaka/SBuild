@@ -60,3 +60,9 @@ Paths are relative to the solution directory. An entry can point to a `.sbproj` 
 
 - There is no incremental build yet: everything is recompiled on every run.
 - `clean` removes the whole output directory only if it lies inside the project directory. Otherwise it deletes just the project's own `.dll`, `.pdb` and `.runtimeconfig.json`.
+
+---
+
+<p align="center">
+  Part of <a href="https://github.com/sabaka-chabaka"><b>sabaka-chabaka's community</b></a> 🐾
+</p>
