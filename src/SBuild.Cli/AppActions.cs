@@ -17,20 +17,23 @@ public static class AppActions
     /// </summary>
     /// <param name="path">Path to a c# file, a project, a solution or a directory.</param>
     /// <param name="isExecutable">Does .dll will executable (single .cs file only).</param>
+    /// <param name="configuration">Build configuration: Debug or Release.</param>
     /// <param name="force">Force full rebuild.</param>
     /// <param name="noIncremental">Disable incremental compilation.</param>
     /// <returns>Lambda</returns>
     public static Func<ParseResult, CancellationToken, Task<int>> ExecuteBuildAsync(
         Option<string> path,
         Option<bool> isExecutable,
+        Option<BuildConfiguration> configuration,
         Option<bool> force,
         Option<bool> noIncremental)
     {
         return Sync((parseResult, cancellationToken) =>
         {
             var target = ManifestLocator.Locate(parseResult.GetValue(path));
+            var config = parseResult.GetValue(configuration);
             var forceRebuild = parseResult.GetValue(force) || parseResult.GetValue(noIncremental);
-            var builder = CreateBuilder(quiet: false, incremental: !forceRebuild);
+            var builder = CreateBuilder(quiet: false, incremental: !forceRebuild, configuration: config);
 
             var summary = Build(builder, target, parseResult.GetValue(isExecutable), cancellationToken);
 
@@ -43,11 +46,13 @@ public static class AppActions
     /// Run command: builds the target and starts the resulting program with <c>dotnet</c>.
     /// </summary>
     /// <param name="path">Path to a c# file, a project, a solution or a directory.</param>
+    /// <param name="configuration">Build configuration: Debug or Release.</param>
     /// <param name="programArguments">Arguments for the program.</param>
     /// <param name="force">Force full rebuild.</param>
     /// <param name="noIncremental">Disable incremental compilation.</param>
     public static Func<ParseResult, CancellationToken, Task<int>> ExecuteRunAsync(
         Option<string> path,
+        Option<BuildConfiguration> configuration,
         Argument<string[]> programArguments,
         Option<bool> force,
         Option<bool> noIncremental)
@@ -57,8 +62,9 @@ public static class AppActions
             try
             {
                 var target = ManifestLocator.Locate(parseResult.GetValue(path));
+                var config = parseResult.GetValue(configuration);
                 var forceRebuild = parseResult.GetValue(force) || parseResult.GetValue(noIncremental);
-                var builder = CreateBuilder(quiet: true, incremental: !forceRebuild);
+                var builder = CreateBuilder(quiet: true, incremental: !forceRebuild, configuration: config);
 
                 var summary = Build(builder, target, executable: true, cancellationToken);
 
@@ -232,9 +238,9 @@ public static class AppActions
         });
     }
 
-    private static ProjectBuilder CreateBuilder(bool quiet, bool incremental = true)
+    private static ProjectBuilder CreateBuilder(bool quiet, bool incremental = true, BuildConfiguration configuration = BuildConfiguration.Debug)
     {
-        var builder = new ProjectBuilder { Incremental = incremental };
+        var builder = new ProjectBuilder { Incremental = incremental, Configuration = configuration };
         builder.ProjectBuilt += result => ConsoleReporter.PrintResult(result, quiet);
         return builder;
     }

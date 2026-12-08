@@ -27,6 +27,15 @@ public static class AppOptions
     };
 
     /// <summary>
+    /// Build configuration: Debug or Release.
+    /// </summary>
+    public static Option<BuildConfiguration> Configuration() => new("--configuration", "-c")
+    {
+        Description = "Build configuration: Debug or Release. Defaults to Debug.",
+        DefaultValueFactory = _ => BuildConfiguration.Debug
+    };
+
+    /// <summary>
     /// Forces a full rebuild ignoring incremental build cache.
     /// </summary>
     public static Option<bool> Force() => new("--force", "-f")

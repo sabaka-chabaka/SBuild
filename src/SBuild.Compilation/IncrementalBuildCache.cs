@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using SBuild.Manifests.Abstractions;
+using SBuild.Manifests.Enums;
 
 namespace SBuild.Compilation;
 
@@ -10,11 +11,13 @@ namespace SBuild.Compilation;
 public sealed class ProjectBuildState
 {
     public int FormatVersion { get; set; } = 1;
+    public string Configuration { get; set; } = string.Empty;
     public string TargetFramework { get; set; } = string.Empty;
     public string TargetType { get; set; } = string.Empty;
     public bool Nullable { get; set; }
     public bool ImplicitUsings { get; set; }
     public string? ManifestHash { get; set; }
+    public List<string> DefineConstants { get; set; } = [];
     public Dictionary<string, string> Sources { get; set; } = new(StringComparer.Ordinal);
     public Dictionary<string, string> References { get; set; } = new(StringComparer.Ordinal);
     public Dictionary<string, string> Outputs { get; set; } = new(StringComparer.Ordinal);
@@ -83,6 +86,16 @@ public static class IncrementalBuildCache
         IReadOnlyList<string> compileReferences,
         IReadOnlyList<string> runtimeDependencies,
         string outputPath,
+        bool anyDependencyRebuilt) =>
+        CheckUpToDate(project, BuildConfiguration.Debug, sources, compileReferences, runtimeDependencies, outputPath, anyDependencyRebuilt);
+
+    public static bool CheckUpToDate(
+        SProject project,
+        BuildConfiguration configuration,
+        IReadOnlyList<string> sources,
+        IReadOnlyList<string> compileReferences,
+        IReadOnlyList<string> runtimeDependencies,
+        string outputPath,
         bool anyDependencyRebuilt)
     {
         if (anyDependencyRebuilt)
@@ -90,7 +103,7 @@ public static class IncrementalBuildCache
             return false;
         }
 
-        var outputDirectory = Path.GetDirectoryName(outputPath) ?? project.ResolvePath(project.OutputPath);
+        var outputDirectory = Path.GetDirectoryName(outputPath) ?? project.GetOutputDirectory(configuration);
         var cacheFilePath = GetCacheFilePath(outputDirectory, project.Name);
 
         if (!TryLoadState(cacheFilePath, out var state) || state == null)
@@ -99,10 +112,22 @@ public static class IncrementalBuildCache
         }
 
         // Compare project configuration
+        if (!string.IsNullOrEmpty(state.Configuration) &&
+            !string.Equals(state.Configuration, configuration.ToString(), StringComparison.Ordinal))
+        {
+            return false;
+        }
+
         if (!string.Equals(state.TargetFramework, project.TargetFramework, StringComparison.Ordinal) ||
             !string.Equals(state.TargetType, project.TargetType.ToString(), StringComparison.Ordinal) ||
             state.Nullable != project.Nullable ||
             state.ImplicitUsings != project.ImplicitUsings)
+        {
+            return false;
+        }
+
+        if (state.DefineConstants != null &&
+            !state.DefineConstants.SequenceEqual(project.DefineConstants, StringComparer.Ordinal))
         {
             return false;
         }
@@ -198,18 +223,29 @@ public static class IncrementalBuildCache
         IReadOnlyList<string> sources,
         IReadOnlyList<string> compileReferences,
         IReadOnlyList<string> runtimeDependencies,
+        string outputPath) =>
+        RecordState(project, BuildConfiguration.Debug, sources, compileReferences, runtimeDependencies, outputPath);
+
+    public static void RecordState(
+        SProject project,
+        BuildConfiguration configuration,
+        IReadOnlyList<string> sources,
+        IReadOnlyList<string> compileReferences,
+        IReadOnlyList<string> runtimeDependencies,
         string outputPath)
     {
-        var outputDirectory = Path.GetDirectoryName(outputPath) ?? project.ResolvePath(project.OutputPath);
+        var outputDirectory = Path.GetDirectoryName(outputPath) ?? project.GetOutputDirectory(configuration);
         var cacheFilePath = GetCacheFilePath(outputDirectory, project.Name);
 
         var state = new ProjectBuildState
         {
             FormatVersion = 1,
+            Configuration = configuration.ToString(),
             TargetFramework = project.TargetFramework,
             TargetType = project.TargetType.ToString(),
             Nullable = project.Nullable,
             ImplicitUsings = project.ImplicitUsings,
+            DefineConstants = project.DefineConstants.ToList(),
             RuntimeDependencies = runtimeDependencies.ToList()
         };
 

@@ -95,6 +95,11 @@ public sealed class ProjectBuilder
     public bool Incremental { get; set; } = true;
 
     /// <summary>
+    /// Build configuration (Debug or Release, default is Debug).
+    /// </summary>
+    public BuildConfiguration Configuration { get; set; } = BuildConfiguration.Debug;
+
+    /// <summary>
     /// Raised right after each project has been built (successfully or not), in build order.
     /// </summary>
     public event Action<ProjectBuildResult>? ProjectBuilt;
@@ -283,7 +288,8 @@ public sealed class ProjectBuilder
             return Fail(project, string.Join(Environment.NewLine, referenceErrors), notes);
         }
 
-        var outputDirectory = project.ResolvePath(project.OutputPath);
+        var baseOutputDirectory = project.ResolvePath(project.OutputPath);
+        var outputDirectory = project.GetOutputDirectory(Configuration);
 
         IReadOnlyList<string> sources;
         if (explicitSources != null)
@@ -293,6 +299,10 @@ public sealed class ProjectBuilder
         else
         {
             var excluded = project.Excludes.Select(project.ResolvePath).ToList();
+            if (PathUtil.IsStrictlyUnder(baseOutputDirectory, project.RootPath))
+            {
+                excluded.Add(baseOutputDirectory);
+            }
             if (PathUtil.IsStrictlyUnder(outputDirectory, project.RootPath))
             {
                 excluded.Add(outputDirectory);
@@ -308,7 +318,7 @@ public sealed class ProjectBuilder
 
         var outputPath = Path.Combine(outputDirectory, project.Name + ".dll");
 
-        if (Incremental && IncrementalBuildCache.CheckUpToDate(project, sources, compileReferences, runtimeDependencies, outputPath, anyDependencyRebuilt))
+        if (Incremental && IncrementalBuildCache.CheckUpToDate(project, Configuration, sources, compileReferences, runtimeDependencies, outputPath, anyDependencyRebuilt))
         {
             return new ProjectBuildResult
             {
@@ -325,6 +335,23 @@ public sealed class ProjectBuilder
 
         try
         {
+            var symbols = new HashSet<string>(StringComparer.Ordinal);
+            if (Configuration == BuildConfiguration.Debug)
+            {
+                symbols.Add("DEBUG");
+                symbols.Add("TRACE");
+            }
+            else
+            {
+                symbols.Add("TRACE");
+                symbols.Add("RELEASE");
+            }
+
+            foreach (var define in project.DefineConstants)
+            {
+                symbols.Add(define);
+            }
+
             var request = new CompilationRequest
             {
                 OutputPath = outputPath,
@@ -332,7 +359,11 @@ public sealed class ProjectBuilder
                 References = compileReferences,
                 IsExecutable = project.TargetType == TargetType.Executable,
                 ImplicitUsings = project.ImplicitUsings,
-                Nullable = project.Nullable
+                Nullable = project.Nullable,
+                OptimizationLevel = Configuration == BuildConfiguration.Release
+                    ? OptimizationLevel.Release
+                    : OptimizationLevel.Debug,
+                PreprocessorSymbols = symbols.ToList()
             };
 
             var compilation = Compiler.Compile(request, cancellationToken);
@@ -361,7 +392,7 @@ public sealed class ProjectBuilder
                 CopyToOutput(dependency, outputDirectory);
             }
 
-            IncrementalBuildCache.RecordState(project, sources, compileReferences, runtimeDependencies, outputPath);
+            IncrementalBuildCache.RecordState(project, Configuration, sources, compileReferences, runtimeDependencies, outputPath);
 
             return new ProjectBuildResult
             {

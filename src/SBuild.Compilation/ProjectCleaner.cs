@@ -1,4 +1,5 @@
 using SBuild.Manifests;
+using SBuild.Manifests.Enums;
 
 namespace SBuild.Compilation;
 
@@ -40,6 +41,23 @@ public static class ProjectCleaner
             {
                 File.Delete(file);
                 removed.Add(file);
+            }
+        }
+
+        foreach (var config in Enum.GetValues<BuildConfiguration>())
+        {
+            var configDir = Path.Combine(outputDirectory, config.ToString(), project.TargetFramework);
+            if (Directory.Exists(configDir))
+            {
+                var configBasePath = Path.Combine(configDir, project.Name);
+                foreach (var file in new[] { configBasePath + ".dll", configBasePath + ".pdb", configBasePath + ".runtimeconfig.json", configBasePath + ".sbuildcache" })
+                {
+                    if (File.Exists(file))
+                    {
+                        File.Delete(file);
+                        removed.Add(file);
+                    }
+                }
             }
         }
 

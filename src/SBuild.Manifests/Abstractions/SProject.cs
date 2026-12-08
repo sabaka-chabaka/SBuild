@@ -49,6 +49,11 @@ public class SProject
     public string OutputPath { get; set; } = "bin";
 
     /// <summary>
+    /// Conditional compilation symbols defined in the project.
+    /// </summary>
+    public List<string> DefineConstants { get; set; } = [];
+
+    /// <summary>
     /// Project's references. Each entry is either a path to another project
     /// (a <c>.sbproj</c> file or a directory that contains one) or a path to a ready <c>.dll</c>.
     /// Paths are relative to <see cref="RootPath"/>.
@@ -83,6 +88,22 @@ public class SProject
     }
 
     /// <summary>
+    /// Gets the resolved output directory for the given configuration and target framework.
+    /// For projects with a manifest, this resolves to <c>OutputPath/Configuration/TargetFramework</c>.
+    /// For loose source files without a manifest, this resolves to <c>OutputPath</c>.
+    /// </summary>
+    public string GetOutputDirectory(BuildConfiguration configuration)
+    {
+        var baseDir = ResolvePath(OutputPath);
+        if (!string.IsNullOrEmpty(ManifestPath) && ManifestPath.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+        {
+            return baseDir;
+        }
+
+        return Path.Combine(baseDir, configuration.ToString(), TargetFramework);
+    }
+
+    /// <summary>
     /// Serializes the project to xml manifest.
     /// </summary>
     public string ToXml()
@@ -95,6 +116,9 @@ public class SProject
                 new XElement("ImplicitUsings", ImplicitUsings.ToString().ToLowerInvariant()),
                 new XElement("Nullable", Nullable.ToString().ToLowerInvariant()),
                 new XElement("OutputPath", OutputPath),
+                DefineConstants.Count > 0
+                    ? new XElement("DefineConstants", string.Join(";", DefineConstants))
+                    : null,
                 References.Count > 0
                     ? new XElement("References", References.Select(r => new XElement("Reference", r)))
                     : null,

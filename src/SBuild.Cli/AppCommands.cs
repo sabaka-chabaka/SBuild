@@ -26,14 +26,15 @@ public static class AppCommands
     {
         var path = AppOptions.FilePath();
         var isExecutable = AppOptions.IsExecutable();
+        var configuration = AppOptions.Configuration();
         var force = AppOptions.Force();
         var noIncremental = AppOptions.NoIncremental();
 
         var command = new Command("build", "Builds a solution, a project or a single csharp file")
         {
-            path, isExecutable, force, noIncremental
+            path, isExecutable, configuration, force, noIncremental
         };
-        command.SetAction(AppActions.ExecuteBuildAsync(path, isExecutable, force, noIncremental));
+        command.SetAction(AppActions.ExecuteBuildAsync(path, isExecutable, configuration, force, noIncremental));
         return command;
     }
 
@@ -43,15 +44,16 @@ public static class AppCommands
     public static Command CreateRunCommand()
     {
         var path = AppOptions.FilePath();
+        var configuration = AppOptions.Configuration();
         var args = AppOptions.ProgramArguments();
         var force = AppOptions.Force();
         var noIncremental = AppOptions.NoIncremental();
 
         var command = new Command("run", "Builds and runs an executable project or csharp file")
         {
-            path, args, force, noIncremental
+            path, configuration, args, force, noIncremental
         };
-        command.SetAction(AppActions.ExecuteRunAsync(path, args, force, noIncremental));
+        command.SetAction(AppActions.ExecuteRunAsync(path, configuration, args, force, noIncremental));
         return command;
     }
 

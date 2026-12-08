@@ -30,7 +30,7 @@ public static class Compiler
             return Failure("Не удалось найти базовые сборки .NET рядом с SBuild.");
         }
 
-        var parseOptions = new CSharpParseOptions(LanguageVersion.Latest);
+        var parseOptions = new CSharpParseOptions(LanguageVersion.Latest, preprocessorSymbols: request.PreprocessorSymbols);
 
         var syntaxTrees = new List<SyntaxTree>(request.Sources.Count + 1);
         foreach (var source in request.Sources)
@@ -63,7 +63,7 @@ public static class Compiler
 
         var options = new CSharpCompilationOptions(
             request.IsExecutable ? OutputKind.ConsoleApplication : OutputKind.DynamicallyLinkedLibrary,
-            optimizationLevel: OptimizationLevel.Release,
+            optimizationLevel: request.OptimizationLevel,
             allowUnsafe: false,
             nullableContextOptions: request.Nullable ? NullableContextOptions.Enable : NullableContextOptions.Disable,
             deterministic: true);

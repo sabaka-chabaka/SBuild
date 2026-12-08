@@ -1,3 +1,5 @@
+using Microsoft.CodeAnalysis;
+
 namespace SBuild.Compilation;
 
 /// <summary>
@@ -42,4 +44,14 @@ public sealed class CompilationRequest
     /// Enable the nullable annotation and warning context.
     /// </summary>
     public bool Nullable { get; init; } = true;
+
+    /// <summary>
+    /// Optimization level for the compilation (Debug vs Release).
+    /// </summary>
+    public OptimizationLevel OptimizationLevel { get; init; } = OptimizationLevel.Debug;
+
+    /// <summary>
+    /// Preprocessor symbols to define (e.g. DEBUG, TRACE).
+    /// </summary>
+    public IReadOnlyList<string> PreprocessorSymbols { get; init; } = [];
 }

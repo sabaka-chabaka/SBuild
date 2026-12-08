@@ -48,6 +48,12 @@ public static class XmlParser
         if (ReadValue(root, "OutputPath") is { Length: > 0 } output)
             project.OutputPath = output;
 
+        if (ReadValue(root, "DefineConstants") is { Length: > 0 } defines)
+        {
+            var split = defines.Split([';', ',', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            project.DefineConstants.AddRange(split);
+        }
+
         if (ReadValue(root, "RootPath") is { Length: > 0 } rootPath)
             project.RootPath = rootPath;
 
