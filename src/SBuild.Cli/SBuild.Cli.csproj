@@ -9,8 +9,9 @@
         <ToolCommandName>sbuild</ToolCommandName>
         <PackageOutputPath>$(MSBuildThisFileDirectory)../../nupkgs</PackageOutputPath>
 
-        <Version>1.1.3</Version>
-
+        <VersionPrefix>1.1.3</VersionPrefix>
+        <BuildVersionFile>$(MSBuildThisFileDirectory)../../.build_version</BuildVersionFile>
+        <AutoUpdateTool>true</AutoUpdateTool>
     </PropertyGroup>
 
     <ItemGroup>
@@ -22,5 +23,28 @@
       <ProjectReference Include="..\SBuild.Compilation\SBuild.Compilation.csproj" />
       <ProjectReference Include="..\SBuild.ProjectGeneration\SBuild.ProjectGeneration.csproj" />
     </ItemGroup>
+
+    <Target Name="BumpBuildVersion" BeforeTargets="_IntermediatePack;GenerateNuspec;Pack">
+        <ReadLinesFromFile File="$(BuildVersionFile)" Condition="Exists('$(BuildVersionFile)')">
+            <Output TaskParameter="Lines" ItemName="ExistingBuildNumber" />
+        </ReadLinesFromFile>
+
+        <PropertyGroup>
+            <_CurrentBuild>@(ExistingBuildNumber)</_CurrentBuild>
+            <_NextBuild Condition="'$(_CurrentBuild)' == ''">1</_NextBuild>
+            <_NextBuild Condition="'$(_CurrentBuild)' != ''">$([MSBuild]::Add($(_CurrentBuild), 1))</_NextBuild>
+            <Version>$(VersionPrefix).$(_NextBuild)</Version>
+            <PackageVersion>$(Version)</PackageVersion>
+        </PropertyGroup>
+
+        <WriteLinesToFile File="$(BuildVersionFile)" Lines="$(_NextBuild)" Overwrite="true" />
+        <Message Importance="high" Text="[SBuild.Cli] Packaging version $(PackageVersion) (build #$(_NextBuild))..." />
+    </Target>
+
+    <Target Name="AutoUpdateToolAfterPack" AfterTargets="Pack" Condition="'$(AutoUpdateTool)' != 'false'">
+        <Message Importance="high" Text="[SBuild.Cli] Updating global dotnet tool sbuild to $(PackageVersion)..." />
+        <Exec Command="dotnet tool update -g --version $(PackageVersion) --allow-downgrade --no-cache --add-source &quot;$(PackageOutputPath)&quot; SBuild.Cli"
+              ContinueOnError="true" />
+    </Target>
 
 </Project>
