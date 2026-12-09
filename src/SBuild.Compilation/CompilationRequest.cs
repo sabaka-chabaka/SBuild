@@ -1,4 +1,5 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace SBuild.Compilation;
 
@@ -54,4 +55,9 @@ public sealed class CompilationRequest
     /// Preprocessor symbols to define (e.g. DEBUG, TRACE).
     /// </summary>
     public IReadOnlyList<string> PreprocessorSymbols { get; init; } = [];
+
+    /// <summary>
+    /// Version of compiling language.
+    /// </summary>
+    public LanguageVersion LangVersion { get; init; } = LanguageVersion.Latest;
 }

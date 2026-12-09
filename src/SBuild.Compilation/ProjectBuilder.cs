@@ -1,4 +1,5 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using SBuild.Manifests;
 using SBuild.Manifests.Abstractions;
 using SBuild.Manifests.Enums;
@@ -352,6 +353,8 @@ public sealed class ProjectBuilder
                 symbols.Add(define);
             }
 
+            Enum.TryParse(project.LangVersion, out LanguageVersion langVersion);
+
             var request = new CompilationRequest
             {
                 OutputPath = outputPath,
@@ -363,7 +366,8 @@ public sealed class ProjectBuilder
                 OptimizationLevel = Configuration == BuildConfiguration.Release
                     ? OptimizationLevel.Release
                     : OptimizationLevel.Debug,
-                PreprocessorSymbols = symbols.ToList()
+                PreprocessorSymbols = symbols.ToList(),
+                LangVersion = langVersion,
             };
 
             var compilation = Compiler.Compile(request, cancellationToken);

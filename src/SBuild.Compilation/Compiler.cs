@@ -30,7 +30,7 @@ public static class Compiler
             return Failure("Не удалось найти базовые сборки .NET рядом с SBuild.");
         }
 
-        var parseOptions = new CSharpParseOptions(LanguageVersion.Latest, preprocessorSymbols: request.PreprocessorSymbols);
+        var parseOptions = new CSharpParseOptions(request.LangVersion, preprocessorSymbols: request.PreprocessorSymbols);
 
         var syntaxTrees = new List<SyntaxTree>(request.Sources.Count + 1);
         foreach (var source in request.Sources)
