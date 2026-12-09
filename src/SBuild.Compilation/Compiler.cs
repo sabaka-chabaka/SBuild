@@ -97,41 +97,4 @@ public static class Compiler
 
         static CompilationResult Failure(string message) => new() { Success = false, Error = message };
     }
-
-    /// <summary>
-    /// A shortcut for compiling a single source string to .dll.
-    /// </summary>
-    /// <param name="sourceCode">A source code to compile</param>
-    /// <param name="outputPath">A path to save .dll.</param>
-    /// <param name="createExe">Does it will executable.</param>
-    /// <returns>Result of compilation, true if successfully, false if failed.</returns>
-    public static bool Compile(string sourceCode, string outputPath, bool createExe = false)
-    {
-        var result = Compile(new CompilationRequest
-        {
-            OutputPath = outputPath,
-            Sources = [new SourceFile("Program.cs", sourceCode)],
-            IsExecutable = createExe
-        });
-
-        if (!result.Success)
-        {
-            Console.WriteLine("Ошибка компиляции:");
-
-            if (result.Error != null)
-            {
-                Console.WriteLine($"\t{result.Error}");
-            }
-
-            foreach (var diagnostic in result.Errors)
-            {
-                Console.WriteLine($"\t{diagnostic}");
-            }
-
-            return false;
-        }
-
-        Console.WriteLine($"Успешно скомпилировано в: {result.OutputPath}");
-        return true;
-    }
 }
