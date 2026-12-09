@@ -76,6 +76,8 @@ public class SProject
     /// Absolute path of the manifest file this project was loaded from, if any.
     /// </summary>
     public string ManifestPath { get; set; } = string.Empty;
+    
+    public string LangVersion { get; set; } = string.Empty;
 
     /// <summary>
     /// Resolves a path from the manifest (relative to the project root) to an absolute one.
@@ -116,6 +118,7 @@ public class SProject
                 new XElement("ImplicitUsings", ImplicitUsings.ToString().ToLowerInvariant()),
                 new XElement("Nullable", Nullable.ToString().ToLowerInvariant()),
                 new XElement("OutputPath", OutputPath),
+                new XElement("LangVersion", LangVersion),
                 DefineConstants.Count > 0
                     ? new XElement("DefineConstants", string.Join(";", DefineConstants))
                     : null,

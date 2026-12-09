@@ -57,6 +57,9 @@ public static class XmlParser
         if (ReadValue(root, "RootPath") is { Length: > 0 } rootPath)
             project.RootPath = rootPath;
 
+        if (ReadValue(root, "LangVersion") is {Length: > 0} langVersion)
+            project.LangVersion = langVersion;
+
         foreach (var reference in root.Element("References")?.Elements("Reference") ?? [])
         {
             var value = (reference.Attribute("Path")?.Value ?? reference.Value).Trim();
