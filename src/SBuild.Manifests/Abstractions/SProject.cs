@@ -77,10 +77,14 @@ public class SProject
     /// </summary>
     public string ManifestPath { get; set; } = string.Empty;
     
-    //TODO docs
+    /// <summary>
+    /// Language version used for project.
+    /// </summary>
     public string LangVersion { get; set; } = string.Empty;
 
-    //TODO docs
+    /// <summary>
+    /// Does project allow unsafe code.
+    /// </summary>
     public bool AllowUnsafe { get; set; } = false;
 
     /// <summary>
