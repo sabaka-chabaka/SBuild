@@ -25,6 +25,8 @@ dotnet tool install --global SBuild.Cli
 ```xml
 <Project Name="App" TargetType="Executable">
   <TargetFramework>net10.0</TargetFramework>
+  <LangVersion>latest</LangVersion>
+  <AllowUnsafe>false</AllowUnsafe>
   <ImplicitUsings>true</ImplicitUsings>
   <Nullable>true</Nullable>
   <OutputPath>bin</OutputPath>
@@ -43,6 +45,8 @@ dotnet tool install --global SBuild.Cli
 - **References:** a reference is either a project (a `.sbproj` file or a directory containing one) or a `.dll`. Referenced projects are built automatically and before the projects that use them. Circular references are detected and reported as an error.
 - **Output:** binaries are output to `OutputPath/<Configuration>/<TargetFramework>` (e.g. `bin/Debug/net10.0`). Dependencies are copied to the output directory together with their `.pdb` files. For an `Executable`, a `.runtimeconfig.json` is generated, so the program runs with `dotnet <Output>/App.dll`.
 - **Configurations:** build with `-c Debug` or `-c Release` (defaults to `Debug`). `Debug` defines `DEBUG` and `TRACE` preprocessor symbols and uses `OptimizationLevel.Debug`. `Release` defines `RELEASE` and `TRACE` and uses `OptimizationLevel.Release`. Custom symbols can be added via `<DefineConstants>`.
+- **Language version:** configure with `<LangVersion>` (e.g. `latest`, `preview`, `10.0`, `12.0`). When omitted or set to an empty/unrecognized value, it defaults to the latest language version.
+- **Unsafe code:** configure with `<AllowUnsafe>true</AllowUnsafe>` (defaults to `false`) to enable unsafe code compilation.
 - **Implicit usings:** `ImplicitUsings` adds the same global usings as the .NET SDK: `System`, `System.Collections.Generic`, `System.IO`, `System.Linq`, `System.Net.Http`, `System.Threading` and `System.Threading.Tasks`.
 - **Target framework:** use the `netX.Y` format (X ≥ 5). Compilation always runs against the .NET runtime SBuild itself is running on; a mismatch produces a warning.
 - **Paths:** all paths are relative to the project directory, and both `/` and `\` are accepted.
