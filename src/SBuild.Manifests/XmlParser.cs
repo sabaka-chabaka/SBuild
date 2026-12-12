@@ -60,6 +60,8 @@ public static class XmlParser
         if (ReadValue(root, "LangVersion") is {Length: > 0} langVersion)
             project.LangVersion = langVersion;
 
+        project.AllowUnsafe = ReadBool(root, "AllowUnsafe", project.AllowUnsafe);
+
         foreach (var reference in root.Element("References")?.Elements("Reference") ?? [])
         {
             var value = (reference.Attribute("Path")?.Value ?? reference.Value).Trim();

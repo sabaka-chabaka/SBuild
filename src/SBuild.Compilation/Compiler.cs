@@ -64,7 +64,7 @@ public static class Compiler
         var options = new CSharpCompilationOptions(
             request.IsExecutable ? OutputKind.ConsoleApplication : OutputKind.DynamicallyLinkedLibrary,
             optimizationLevel: request.OptimizationLevel,
-            allowUnsafe: false,
+            allowUnsafe: request.AllowUnsafe,
             nullableContextOptions: request.Nullable ? NullableContextOptions.Enable : NullableContextOptions.Disable,
             deterministic: true);
 

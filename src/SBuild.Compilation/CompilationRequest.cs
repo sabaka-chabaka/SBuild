@@ -60,4 +60,9 @@ public sealed class CompilationRequest
     /// Version of compiling language.
     /// </summary>
     public LanguageVersion LangVersion { get; init; } = LanguageVersion.Latest;
+
+    /// <summary>
+    /// Does compiler approves unsafe code.
+    /// </summary>
+    public bool AllowUnsafe { get; init; } = false;
 }

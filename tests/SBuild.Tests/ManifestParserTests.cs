@@ -22,6 +22,61 @@ public class ManifestParserTests
         Assert.Equal("latest", project.LangVersion);
     }
 
+    [Theory]
+    [InlineData("true", true)]
+    [InlineData("false", false)]
+    public void AllowUnsafe_Parses(string value, bool expected)
+    {
+        string xml = $"""
+                      <Project Name="TestApp" TargetType="Library">
+                        <TargetFramework>net10.0</TargetFramework>
+                        <ImplicitUsings>true</ImplicitUsings>
+                        <Nullable>true</Nullable>
+                        <AllowUnsafe>{value}</AllowUnsafe>
+                      </Project>
+                      """;
+
+        var project = XmlParser.ParseProject(xml);
+        Assert.Equal(expected, project.AllowUnsafe);
+    }
+
+    [Fact]
+    public void AllowUnsafe_DefaultsToFalse()
+    {
+        const string xml = """
+                           <Project Name="TestApp" TargetType="Library">
+                             <TargetFramework>net10.0</TargetFramework>
+                             <ImplicitUsings>true</ImplicitUsings>
+                             <Nullable>true</Nullable>
+                           </Project>
+                           """;
+
+        var project = XmlParser.ParseProject(xml);
+        Assert.False(project.AllowUnsafe);
+    }
+
+    [Fact]
+    public void Manifest_ParseAndSave_RoundTripsAllowUnsafe()
+    {
+        const string xml = """
+                           <Project Name="TestApp" TargetType="Library">
+                             <TargetFramework>net10.0</TargetFramework>
+                             <ImplicitUsings>true</ImplicitUsings>
+                             <Nullable>true</Nullable>
+                             <AllowUnsafe>true</AllowUnsafe>
+                           </Project>
+                           """;
+
+        var project = XmlParser.ParseProject(xml);
+        Assert.True(project.AllowUnsafe);
+
+        var serialized = project.ToXml();
+        Assert.Contains("<AllowUnsafe>true</AllowUnsafe>", serialized);
+
+        var reparsed = XmlParser.ParseProject(serialized);
+        Assert.True(reparsed.AllowUnsafe);
+    }
+
     [Fact]
     public void Manifest_WithLangVersion_ParsesAndCompiles()
     {

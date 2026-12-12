@@ -368,6 +368,7 @@ public sealed class ProjectBuilder
                     : OptimizationLevel.Debug,
                 PreprocessorSymbols = symbols.ToList(),
                 LangVersion = langVersion,
+                AllowUnsafe = project.AllowUnsafe
             };
 
             var compilation = Compiler.Compile(request, cancellationToken);

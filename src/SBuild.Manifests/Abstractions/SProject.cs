@@ -77,7 +77,11 @@ public class SProject
     /// </summary>
     public string ManifestPath { get; set; } = string.Empty;
     
+    //TODO docs
     public string LangVersion { get; set; } = string.Empty;
+
+    //TODO docs
+    public bool AllowUnsafe { get; set; } = false;
 
     /// <summary>
     /// Resolves a path from the manifest (relative to the project root) to an absolute one.
@@ -119,6 +123,7 @@ public class SProject
                 new XElement("Nullable", Nullable.ToString().ToLowerInvariant()),
                 new XElement("OutputPath", OutputPath),
                 new XElement("LangVersion", LangVersion),
+                new XElement("AllowUnsafe", AllowUnsafe.ToString().ToLowerInvariant()),
                 DefineConstants.Count > 0
                     ? new XElement("DefineConstants", string.Join(";", DefineConstants))
                     : null,
