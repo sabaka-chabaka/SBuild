@@ -130,7 +130,7 @@ public sealed class ProjectBuilder
 
         if (projectFiles.Count == 0)
         {
-            throw new ManifestException($"В решении '{solution.Name}' нет проектов.");
+            throw new ManifestException($"In solution '{solution.Name}' are not projects.");
         }
 
         foreach (var projectFile in projectFiles)
@@ -154,7 +154,7 @@ public sealed class ProjectBuilder
 
         if (!File.Exists(full))
         {
-            throw new ManifestException($"Файл '{full}' не найден.");
+            throw new ManifestException($"File '{full}' not found.");
         }
 
         var project = new SProject
@@ -182,7 +182,7 @@ public sealed class ProjectBuilder
         if (_stack.Contains(key, StringComparer.Ordinal))
         {
             var cycle = _stack.SkipWhile(s => !s.Equals(key, StringComparison.Ordinal)).Append(key);
-            throw new ManifestException("Циклическая ссылка между проектами: " +
+            throw new ManifestException("Circular dependency with project: " +
                                         string.Join(" -> ", cycle.Select(Path.GetFileNameWithoutExtension)));
         }
 
@@ -212,15 +212,15 @@ public sealed class ProjectBuilder
         if (!TargetFrameworks.TryParse(project.TargetFramework, out var framework))
         {
             return Fail(project,
-                $"Неподдерживаемый TargetFramework '{project.TargetFramework}'. Ожидается формат netX.Y, например net10.0.");
+                $"Invalid TargetFramework '{project.TargetFramework}'. Waiting netX.Y, example - net10.0.");
         }
 
         var notes = new List<string>();
         if (framework.Major != Environment.Version.Major)
         {
-            notes.Add($"Целевой фреймворк net{framework.Major}.{framework.Minor} отличается от среды SBuild " +
+            notes.Add($"Target framework net{framework.Major}.{framework.Minor} are not equal to SBuild env " +
                       $"(net{Environment.Version.Major}.{Environment.Version.Minor}): " +
-                      "компиляция идёт против библиотек среды SBuild.");
+                      "compilation going versus SBuild env.");
         }
 
         // References: other projects are built first, plain .dll files are used as they are.
@@ -244,7 +244,7 @@ public sealed class ProjectBuilder
                 }
                 else
                 {
-                    referenceErrors.Add($"Сборка '{reference}' не найдена ({path}).");
+                    referenceErrors.Add($"Assembly '{reference}' not found ({path}).");
                 }
 
                 continue;
@@ -257,7 +257,7 @@ public sealed class ProjectBuilder
             }
             catch (ManifestException e)
             {
-                referenceErrors.Add($"Некорректная ссылка '{reference}': {e.Message}");
+                referenceErrors.Add($"Incorrect reference '{reference}': {e.Message}");
                 continue;
             }
 
@@ -265,7 +265,7 @@ public sealed class ProjectBuilder
 
             if (!dependency.Success)
             {
-                referenceErrors.Add($"Не удалось собрать зависимость '{dependency.Project.Name}'.");
+                referenceErrors.Add($"Cannot build dependency '{dependency.Project.Name}'.");
                 continue;
             }
 
@@ -314,7 +314,7 @@ public sealed class ProjectBuilder
 
         if (sources.Count == 0)
         {
-            return Fail(project, $"В '{project.RootPath}' не найдено ни одного .cs файла.", notes);
+            return Fail(project, $"In '{project.RootPath}' are none .cs files.", notes);
         }
 
         var outputPath = Path.Combine(outputDirectory, project.Name + ".dll");
@@ -413,7 +413,7 @@ public sealed class ProjectBuilder
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return Fail(project, $"Ошибка ввода-вывода: {e.Message}", notes);
+            return Fail(project, $"in/out error: {e.Message}", notes);
         }
     }
 

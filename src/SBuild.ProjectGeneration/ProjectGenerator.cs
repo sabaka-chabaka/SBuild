@@ -27,7 +27,7 @@ public static class ProjectGenerator
         var solutionPath = Path.Combine(solutionDir, name + SSolution.Extension);
         if (File.Exists(solutionPath))
         {
-            throw new InvalidOperationException($"Решение '{solutionPath}' уже существует.");
+            throw new InvalidOperationException($"Solution '{solutionPath}' are exists.");
         }
 
         XmlParser.SaveSolution(new SSolution { Name = name }, solutionPath);
@@ -52,7 +52,7 @@ public static class ProjectGenerator
         var projectPath = Path.Combine(projectDir, name + SProject.Extension);
         if (File.Exists(projectPath))
         {
-            throw new InvalidOperationException($"Проект '{projectPath}' уже существует.");
+            throw new InvalidOperationException($"Project '{projectPath}' are exists.");
         }
 
         var project = new SProject
@@ -120,7 +120,7 @@ public static class ProjectGenerator
         {
             if (!File.Exists(referencePath))
             {
-                throw new ManifestException($"Сборка '{referencePath}' не найдена.");
+                throw new ManifestException($"Assembly '{referencePath}' not found.");
             }
         }
         else
@@ -129,7 +129,7 @@ public static class ProjectGenerator
 
             if (referencePath.Equals(projectPath, StringComparison.Ordinal))
             {
-                throw new ManifestException("Проект не может ссылаться на самого себя.");
+                throw new ManifestException("Project can't reference to self.");
             }
         }
 
@@ -155,7 +155,7 @@ public static class ProjectGenerator
             name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
             name is "." or "..")
         {
-            throw new ArgumentException($"Недопустимое имя '{name}'.", nameof(name));
+            throw new ArgumentException($"Invalid name '{name}'.", nameof(name));
         }
     }
 

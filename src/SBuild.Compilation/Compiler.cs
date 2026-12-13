@@ -22,12 +22,12 @@ public static class Compiler
 
         if (request.Sources.Count == 0)
         {
-            return Failure("Нет исходных файлов для компиляции.");
+            return Failure("No source files for compiling.");
         }
 
         if (ReferenceAssemblies.Framework.Count == 0)
         {
-            return Failure("Не удалось найти базовые сборки .NET рядом с SBuild.");
+            return Failure("Cannot find builds of .NET with SBuild.");
         }
 
         var parseOptions = new CSharpParseOptions(request.LangVersion, preprocessorSymbols: request.PreprocessorSymbols);
@@ -52,7 +52,7 @@ public static class Compiler
 
             if (!File.Exists(full))
             {
-                return Failure($"Сборка '{full}' не найдена.");
+                return Failure($"Assembly '{full}' not found.");
             }
 
             if (seen.Add(full))

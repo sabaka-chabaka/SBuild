@@ -33,7 +33,7 @@ public static class XmlParser
             if (!Enum.TryParse<TargetType>(targetType, true, out var parsed))
             {
                 throw new ManifestException(
-                    $"Неизвестный TargetType '{targetType}'. Допустимо: {string.Join(", ", Enum.GetNames<TargetType>())}.");
+                    $"Unknown TargetType '{targetType}'. Allowed: {string.Join(", ", Enum.GetNames<TargetType>())}.");
             }
 
             project.TargetType = parsed;
@@ -160,7 +160,7 @@ public static class XmlParser
     private static T Load<T>(string path, Func<string, T> parse)
     {
         if (!File.Exists(path))
-            throw new ManifestException($"Файл манифеста не найден: '{path}'.");
+            throw new ManifestException($"Manifest file not found: '{path}'.");
 
         try
         {
@@ -168,7 +168,7 @@ public static class XmlParser
         }
         catch (XmlException e)
         {
-            throw new ManifestException($"Некорректный XML в '{path}': {e.Message}", e);
+            throw new ManifestException($"Invalid XML in '{path}': {e.Message}", e);
         }
         catch (ManifestException e)
         {
@@ -186,6 +186,6 @@ public static class XmlParser
 
         return bool.TryParse(value, out var result)
             ? result
-            : throw new ManifestException($"Значение '{value}' параметра {name} не является true/false.");
+            : throw new ManifestException($"Value '{value}' paramter {name} are not true/false.");
     }
 }

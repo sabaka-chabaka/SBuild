@@ -84,7 +84,7 @@ public static class AppActions
                 }
 
                 using var process = Process.Start(startInfo)
-                                    ?? throw new InvalidOperationException("Не удалось запустить dotnet.");
+                                    ?? throw new InvalidOperationException("Cannot run dotnet.");
 
                 await process.WaitForExitAsync(cancellationToken);
                 return process.ExitCode;
@@ -110,15 +110,15 @@ public static class AppActions
             {
                 ManifestKind.Solution => ProjectCleaner.CleanSolution(target.Path),
                 ManifestKind.Project => ProjectCleaner.CleanProject(target.Path),
-                _ => throw new ManifestException("clean работает с проектами и решениями, а не с отдельными .cs файлами.")
+                _ => throw new ManifestException("clean are works with project and solutions, not with .cs.")
             };
 
             foreach (var item in removed)
             {
-                ConsoleReporter.Info($"  удалено: {item}");
+                ConsoleReporter.Info($"  deleted: {item}");
             }
 
-            ConsoleReporter.Success(removed.Count == 0 ? "Очищать нечего." : "Очистка завершена.");
+            ConsoleReporter.Success(removed.Count == 0 ? "None to deleted." : "Clean successfuly.");
             return 0;
         });
     }
@@ -135,7 +135,7 @@ public static class AppActions
             var directory = parseResult.GetValue(output) ?? Directory.GetCurrentDirectory();
             var file = ProjectGenerator.GenerateSolution(directory, parseResult.GetValue(name)!);
 
-            ConsoleReporter.Success($"Решение создано: {file}");
+            ConsoleReporter.Success($"Solution created: {file}");
             return 0;
         });
     }
@@ -166,12 +166,12 @@ public static class AppActions
                                   ?? (solutionFile != null ? Path.GetDirectoryName(solutionFile)! : Directory.GetCurrentDirectory());
 
             var projectFile = ProjectGenerator.GenerateProject(parentDirectory, parseResult.GetValue(name)!, parseResult.GetValue(type));
-            ConsoleReporter.Success($"Проект создан: {projectFile}");
+            ConsoleReporter.Success($"Project created: {projectFile}");
 
             if (solutionFile != null)
             {
                 ProjectGenerator.AddProjectToSolution(solutionFile, projectFile);
-                ConsoleReporter.Info($"Добавлен в решение: {solutionFile}");
+                ConsoleReporter.Info($"Added to solution: {solutionFile}");
             }
 
             return 0;
@@ -190,14 +190,14 @@ public static class AppActions
             var solutionFile = parseResult.GetValue(solution) is { } explicitSolution
                 ? ManifestLocator.ResolveSolutionFile(explicitSolution)
                 : ManifestLocator.TryFindSolutionFile(Directory.GetCurrentDirectory())
-                  ?? throw new ManifestException("Решение не найдено в текущей директории. Укажите его через --solution.");
+                  ?? throw new ManifestException("Solution are not found in current directory. Use --solution.");
 
             var added = ProjectGenerator.AddProjectToSolution(solutionFile, parseResult.GetValue(project)!);
 
             if (added)
-                ConsoleReporter.Success($"Проект добавлен в {solutionFile}");
+                ConsoleReporter.Success($"Project added in {solutionFile}");
             else
-                ConsoleReporter.Info("Проект уже есть в решении.");
+                ConsoleReporter.Info("Project already in solution.");
 
             return 0;
         });
@@ -216,9 +216,9 @@ public static class AppActions
             var added = ProjectGenerator.AddReference(projectFile, parseResult.GetValue(reference)!);
 
             if (added)
-                ConsoleReporter.Success($"Ссылка добавлена в {projectFile}");
+                ConsoleReporter.Success($"Reference added to {projectFile}");
             else
-                ConsoleReporter.Info("Такая ссылка уже есть.");
+                ConsoleReporter.Info("This reference already exists.");
 
             return 0;
         });
@@ -262,10 +262,10 @@ public static class AppActions
             return programs.Count switch
             {
                 1 => programs[0],
-                0 => throw new ManifestException("В решении нет исполняемых проектов."),
-                _ => throw new ManifestException("В решении несколько исполняемых проектов (" +
+                0 => throw new ManifestException("Solution are no project."),
+                _ => throw new ManifestException("In solution are multiply runnable projects (" +
                                                  string.Join(", ", programs.Select(p => p.Project.Name)) +
-                                                 "). Укажите нужный через --path.")
+                                                 "). Select wanted with --path.")
             };
         }
 
@@ -274,7 +274,7 @@ public static class AppActions
 
         return result.Project.TargetType == TargetType.Executable
             ? result
-            : throw new ManifestException($"'{result.Project.Name}' — библиотека, запускать нечего.");
+            : throw new ManifestException($"'{result.Project.Name}' — library, nothing to run.");
     }
 
     private static Func<ParseResult, CancellationToken, Task<int>> Sync(Func<ParseResult, CancellationToken, int> body) =>
@@ -295,12 +295,12 @@ public static class AppActions
         switch (exception)
         {
             case OperationCanceledException:
-                ConsoleReporter.Error("Операция отменена.");
+                ConsoleReporter.Error("Operation cancelled.");
                 return 130;
 
             case ManifestException or InvalidOperationException or ArgumentException
                 or IOException or UnauthorizedAccessException:
-                ConsoleReporter.Error($"Ошибка: {exception.Message}");
+                ConsoleReporter.Error($"Error: {exception.Message}");
                 return 1;
 
             default:

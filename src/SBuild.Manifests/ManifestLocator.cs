@@ -40,14 +40,14 @@ public static class ManifestLocator
     /// </summary>
     /// <exception cref="ManifestException">Nothing found, or several candidates.</exception>
     public static string ResolveProjectFile(string pathOrDirectory) =>
-        ResolveSingle(pathOrDirectory, SProject.Extension, "проект");
+        ResolveSingle(pathOrDirectory, SProject.Extension, "project");
 
     /// <summary>
     /// Resolves a file or directory to a single <c>.sbslnx</c> file.
     /// </summary>
     /// <exception cref="ManifestException">Nothing found, or several candidates.</exception>
     public static string ResolveSolutionFile(string pathOrDirectory) =>
-        ResolveSingle(pathOrDirectory, SSolution.Extension, "решение");
+        ResolveSingle(pathOrDirectory, SSolution.Extension, "solution");
 
     /// <summary>
     /// Finds a solution file in a directory, or returns <c>null</c> when there is none.
@@ -62,7 +62,7 @@ public static class ManifestLocator
         {
             0 => null,
             1 => Path.GetFullPath(files[0]),
-            _ => throw new ManifestException($"В '{directory}' найдено несколько файлов решения: " +
+            _ => throw new ManifestException($"In '{directory}' are found some solution files: " +
                                              string.Join(", ", files.Select(Path.GetFileName)))
         };
     }
@@ -87,11 +87,11 @@ public static class ManifestLocator
                 return new ManifestTarget(ManifestKind.SourceFile, full);
 
             throw new ManifestException(
-                $"Неподдерживаемый тип файла '{full}'. Ожидается {SSolution.Extension}, {SProject.Extension} или .cs.");
+                $"Invalid file type '{full}'. Allowed {SSolution.Extension}, {SProject.Extension} or .cs.");
         }
 
         if (!Directory.Exists(full))
-            throw new ManifestException($"Путь '{full}' не существует.");
+            throw new ManifestException($"Path '{full}' are not exists.");
 
         var solution = TryFindSolutionFile(full);
         if (solution != null)
@@ -107,21 +107,21 @@ public static class ManifestLocator
         if (File.Exists(full))
         {
             if (!Path.GetExtension(full).Equals(extension, StringComparison.OrdinalIgnoreCase))
-                throw new ManifestException($"'{full}' не является файлом {what} ({extension}).");
+                throw new ManifestException($"'{full}' are not file {what} ({extension}).");
             return full;
         }
 
         if (!Directory.Exists(full))
-            throw new ManifestException($"Не найден {what}: '{full}'.");
+            throw new ManifestException($"Not found {what}: '{full}'.");
 
         var files = Directory.GetFiles(full, "*" + extension);
         return files.Length switch
         {
-            0 => throw new ManifestException($"В '{full}' нет файла {extension}."),
+            0 => throw new ManifestException($"In '{full}' no file {extension}."),
             1 => Path.GetFullPath(files[0]),
-            _ => throw new ManifestException($"В '{full}' несколько файлов {extension}: " +
+            _ => throw new ManifestException($"In '{full}' multiply files {extension}: " +
                                              string.Join(", ", files.Select(Path.GetFileName)) +
-                                             ". Укажите нужный явно.")
+                                             ". Select concerete.")
         };
     }
 }
