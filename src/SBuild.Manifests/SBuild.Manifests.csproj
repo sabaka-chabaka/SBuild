@@ -8,7 +8,6 @@
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
         <PackageId>SBuild.Manifests</PackageId>
-        <Version>1.0.0</Version>
         <Authors>sabaka-chabaka</Authors>
         <Description>Manifest for SabakaBuild.</Description>
         <PackageTags>csharp;dotnet;parser;utility</PackageTags>
