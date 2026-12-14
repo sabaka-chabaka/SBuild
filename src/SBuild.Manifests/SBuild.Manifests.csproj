@@ -4,6 +4,24 @@
         <TargetFramework>net11.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+        <PackageId>SBuild.Manifests</PackageId>
+        <Version>1.0.0</Version>
+        <Authors>sabaka-chabaka</Authors>
+        <Description>Manifest for SabakaBuild.</Description>
+        <PackageTags>csharp;dotnet;parser;utility</PackageTags>
+
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageProjectUrl>https://github.com/sabaka-chabaka/SBuild</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/sabaka-chabaka/SBuild</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+
+        <PublishRepositoryUrl>true</PublishRepositoryUrl>
+        <EmbedUntrackedSources>true</EmbedUntrackedSources>
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     </PropertyGroup>
 
 </Project>
